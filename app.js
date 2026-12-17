@@ -57,12 +57,12 @@ $('form').onsubmit=e=>{
  try{localStorage.setItem(key,JSON.stringify(config))}catch{alert('无法写入本地存储，设置仅在当前页面生效。')}
  saved=true;settings.close();select(0);if(guide.open)preview()
 }
-const widget=fetch('./widget.js').then(r=>{if(!r.ok)throw Error();return r.text()}).catch(()=>null)
+const widget=fetch('./widget.js?v=2').then(r=>{if(!r.ok)throw Error();return r.text()}).catch(()=>null)
 function preview(){
  const {age,p}=life(new Date())
  $('#preview b').textContent=(p*100).toFixed(2)+'%'
  $('#preview span').textContent=age.toFixed(3)+' 岁　/　'+config.goal+' 岁'
- $('#preview').style.setProperty('--progress',Math.min(100,p*100)+'%')
+ $('#preview').style.setProperty('--progress',Math.max(0,Math.min(100,p*100))+'%')
  $('textarea').hidden=true;put('copy',saved?'复制我的小组件脚本':'先设置生日')
 }
 $('#install').onclick=()=>{preview();guide.showModal()}

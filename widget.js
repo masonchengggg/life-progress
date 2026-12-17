@@ -24,13 +24,18 @@ if(record){
  line((100*p).toFixed(2)+'%',Font.boldSystemFont(34))
  w.addSpacer(8)
  const bar=new DrawContext()
- bar.size=new Size(400,42)
- for(let i=0;i<40;i++){
-  bar.setFillColor(new Color('#ffffff',i+.5<=40*p?1:.32))
-  bar.fillRect(new Rect(i*10,0,6,42))
+ // V2: encode progress by width, even when iOS applies a single tint.
+ const width=config.widgetFamily==='medium'?264:118
+ const filled=Math.round(width*4*Math.max(0,Math.min(1,p)))
+ bar.size=new Size(width*4,48)
+ bar.setFillColor(new Color('#ffffff',.42))
+ bar.fillRect(new Rect(0,20,width*4,8))
+ if(filled>0){
+  bar.setFillColor(Color.white())
+  bar.fillRect(new Rect(0,0,filled,48))
  }
  const image=w.addImage(bar.getImage())
- image.imageSize=new Size(122,13)
+ image.imageSize=new Size(width,12)
  image.leftAlignImage()
  w.addSpacer(10)
  line(age.toFixed(3)+' 岁  /  '+record.goal+' 岁',Font.mediumSystemFont(12))

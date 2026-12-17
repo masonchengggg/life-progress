@@ -1,11 +1,23 @@
-const nameOfCache='lifeline-v1'
-const files=['./','./index.html','./style.css','./art.js','./app.js','./widget.js','./icon.png','./app.webmanifest']
-self.addEventListener('install',e=>e.waitUntil(caches.open(nameOfCache).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
+const nameOfCache='lifeline-v2'
+const files=['./','./index.html','./style.css?v=2','./art.js','./app.js?v=2','./widget.js?v=2','./apple-touch-icon.png','./mark-192.png','./mark-512.png','./app.webmanifest?v=2']
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(nameOfCache)
+ await cache.addAll(files.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))
+ await self.skipWaiting()
+})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('lifeline-v')&&key!==nameOfCache)await caches.delete(key)
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
- if(e.request.method!=='GET')return
- e.respondWith(caches.open(nameOfCache).then(async cache=>(await cache.match(e.request,{ignoreSearch:true}))||fetch(e.request)))
+ const req=e.request
+ if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return
+ e.respondWith((async()=>{
+  const cache=await caches.open(nameOfCache)
+  if(req.mode==='navigate'){
+   try{return await fetch(req,{cache:'no-cache'})}
+   catch{return cache.match('./')}
+  }
+  return (await cache.match(req))||fetch(req)
+ })())
 })
