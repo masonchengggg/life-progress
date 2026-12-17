@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="时迹">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>时迹 · Lifeline</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<div class="shell">
+<header>
+<div class="brand"><svg viewBox="0 0 42 36" id="mark" aria-hidden="true"><path fill="#183fff" d="M0 33 12 3h7L7 33zm11 0L23 3h7L18 33zm11 0L34 3h7L29 33z"/></svg>时迹 <small>LIFELINE</small></div>
+<div class="tools">
+<button id="install" aria-label="安装与小组件"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><path d="M15 18h6m-3-3v6"/></svg></button>
+<button id="prefs" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+</div></header>
+<main>
+<section class="art">
+<canvas aria-label="可左右拖动的动态时间环"></canvas>
+<div class="caption"><span id="fig"></span><button id="pause" aria-label="暂停动画">Ⅱ</button></div>
+</section>
+<section class="data">
+<div class="row"><strong><i></i><span id="title"></span></strong><button id="edit"></button></div>
+<div class="value"><b id="whole"></b><span id="fraction"></span><em id="unit"></em></div>
+<div class="row"><strong id="label"></strong><b id="percent"></b></div>
+<div id="ruler"></div>
+<div class="row muted"><span id="start"></span><span id="end"></span></div>
+<div class="stats"><div><span id="past"></span><div id="count"></div></div><div><span id="future"></span><div id="left"></div></div></div>
+</section>
+</main>
+<footer><span id="date"></span><nav aria-label="时间范围"><button>人生</button><button>今年</button><button>本月</button><button>今天</button></nav><time></time></footer>
+</div>
+<dialog id="settings"><form>
+<div class="row"><h2>时间设置</h2><button class="close" type="button" aria-label="关闭">×</button></div>
+<label>出生日期<input type="date" id="birth" min="1800-01-01" required></label>
+<label>目标年龄（岁）<input type="number" id="goal" min="1" max="200" inputmode="numeric" required></label>
+<p>从生日当天零点起算，按设备当地时间显示。目标年龄仅作进度参考。设置保存在当前浏览器或主屏幕应用中。</p>
+<button class="primary">保存设置</button>
+</form></dialog>
+<dialog id="guide">
+<div class="row"><h2>放到主屏幕</h2><button class="close" aria-label="关闭">×</button></div>
+<p>在 iPhone 的 Safari 点「分享」→「添加到主屏幕」，开启「作为网页 App 打开」。从主屏幕启动后设置生日。</p>
+<h3>桌面小组件</h3>
+<div id="preview"><small>///　人生进度</small><b></b><div></div><span></span></div>
+<ol><li>安装 <a href="https://apps.apple.com/app/id1405459188" target="_blank" rel="noopener">Scriptable ↗</a>，在时迹中保存生日。</li>
+<li>复制下方脚本，在 Scriptable 点 +，粘贴并命名为「时迹」，点 ▶ 预览后保存。</li>
+<li>长按主屏幕添加 Scriptable 小号或中号组件。长按组件 → 编辑小组件 → Script 选择「时迹」。</li></ol>
+<p>脚本含生日和目标，可能随 Scriptable 同步到 iCloud，请勿分享。修改设置后请重新复制。刷新时间由 iOS 决定。</p>
+<button id="copy" class="primary"></button><textarea hidden readonly aria-label="小组件脚本"></textarea>
+</dialog>
+<script src="art.js"></script><script src="app.js"></script>
+</body></html>
