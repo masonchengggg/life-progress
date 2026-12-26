@@ -1,15 +1,24 @@
-// 时迹 · 在网页中复制的版本将包含个人设置
+// 时迹 V3 · 从网页复制的脚本包含个人设置，请勿分享。
 const record=/*CONFIG*/null
+/*TICKS*/
 const w=new ListWidget()
-w.backgroundColor=new Color('#183FFF')
+w.backgroundColor=new Color('#FFFFFF')
 w.url='https://masonchengggg.github.io/life-progress/'
-w.setPadding(16,16,16,16)
-function line(str,font){
- const text=w.addText(str)
+w.setPadding(14,14,14,14)
+function line(parent,str,font,color){
+ const text=parent.addText(str)
  text.font=font
- text.textColor=Color.white()
+ text.textColor=new Color(color)
  text.lineLimit=1
  text.minimumScaleFactor=.65
+}
+let medium=config.widgetFamily==='medium'||config.widgetFamily==='large'
+if(!config.runsInWidget){
+ const choice=new Alert()
+ choice.title='时迹 V3 · 预览'
+ choice.addAction('小号 · 24 格')
+ choice.addAction('中号 · 48 格')
+ medium=(await choice.presentAlert())===1
 }
 if(record){
  const now=new Date(),[year,m,d]=record.birth.split('-').map(Number)
@@ -19,28 +28,35 @@ if(record){
  const prev=anniversary(y),next=anniversary(y+1),start=anniversary(year)
  const age=y-year+(now-prev)/(next-prev)
  const p=(now-start)/(anniversary(year+record.goal)-start)
- line('///   人生进度',Font.boldSystemFont(12))
+ const title=w.addStack()
+ title.centerAlignContent()
+ line(title,'///',Font.boldSystemFont(16),'#183FFF')
+ title.addSpacer(6)
+ line(title,'人生进度',Font.boldSystemFont(12),'#101117')
  w.addSpacer()
- line((100*p).toFixed(2)+'%',Font.boldSystemFont(34))
+ line(w,(100*p).toFixed(2)+'%',Font.boldSystemFont(medium?36:30),'#183FFF')
  w.addSpacer(8)
- const bar=new DrawContext()
- // V2: encode progress by width, even when iOS applies a single tint.
- const width=config.widgetFamily==='medium'?264:118
- const filled=Math.round(width*4*Math.max(0,Math.min(1,p)))
- bar.size=new Size(width*4,48)
- bar.setFillColor(new Color('#ffffff',.42))
- bar.fillRect(new Rect(0,20,width*4,8))
- if(filled>0){
-  bar.setFillColor(Color.white())
-  bar.fillRect(new Rect(0,0,filled,48))
- }
- const image=w.addImage(bar.getImage())
- image.imageSize=new Size(width,12)
- image.leftAlignImage()
- w.addSpacer(10)
- line(age.toFixed(3)+' 岁  /  '+record.goal+' 岁',Font.mediumSystemFont(12))
+ // No bitmap. Even a monochrome rendering retains the height difference.
+ const ruler=w.addStack()
+ ruler.layoutHorizontally()
+ ruler.bottomAlignContent()
+ ruler.setPadding(0,0,0,0)
+ const ticks=lifeTicks(p,medium)
+ ticks.forEach(({color,width,height},i)=>{
+  if(i) ruler.addSpacer()
+  const mark=ruler.addStack()
+  mark.setPadding(0,0,0,0)
+  mark.size=new Size(width,height)
+  mark.backgroundColor=new Color(color)
+  mark.addSpacer()
+ })
+ w.addSpacer(9)
+ line(w,age.toFixed(3)+' 岁  /  '+record.goal+' 岁',Font.mediumSystemFont(12),'#606774')
  w.refreshAfterDate=new Date(Date.now()+3600000)
-}else line('请在时迹网页内设置生日并复制脚本',Font.systemFont(12))
+}else line(w,'请在时迹网页内设置生日并复制脚本',Font.systemFont(12),'#101117')
 Script.setWidget(w)
-if(!config.runsInWidget)await w.presentSmall()
+if(!config.runsInWidget){
+ if(medium)await w.presentMedium()
+ else await w.presentSmall()
+}
 Script.complete()

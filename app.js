@@ -57,18 +57,36 @@ $('form').onsubmit=e=>{
  try{localStorage.setItem(key,JSON.stringify(config))}catch{alert('无法写入本地存储，设置仅在当前页面生效。')}
  saved=true;settings.close();select(0);if(guide.open)preview()
 }
-const widget=fetch('./widget.js?v=2').then(r=>{if(!r.ok)throw Error();return r.text()}).catch(()=>null)
+let widgetCode
+fetch('./widget.js?v=3').then(async r=>{
+ if(!r.ok)throw Error()
+ const source=await r.text()
+ if(!source.includes('/*TICKS*/'))throw Error()
+ widgetCode=source.replace('/*TICKS*/',()=>lifeTicks.toString())
+}).catch(()=>{widgetCode=null})
+const sizes=[...document.querySelectorAll('#sizes button')]
+sizes.forEach((button,i)=>button.onclick=()=>{
+ sizes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('#preview').classList.toggle('medium',i===1)
+ preview()
+})
 function preview(){
  const {age,p}=life(new Date())
  $('#preview b').textContent=(p*100).toFixed(2)+'%'
- $('#preview span').textContent=age.toFixed(3)+' 岁　/　'+config.goal+' 岁'
- $('#preview').style.setProperty('--progress',Math.max(0,Math.min(100,p*100))+'%')
- $('textarea').hidden=true;put('copy',saved?'复制我的小组件脚本':'先设置生日')
+ $('#preview > span').textContent=age.toFixed(3)+' 岁　/　'+config.goal+' 岁'
+ const marks=lifeTicks(p,$('#preview').classList.contains('medium'))
+ $('#preview div').replaceChildren(...marks.map(({color,height,width})=>{
+  const mark=document.createElement('span')
+  Object.assign(mark.style,{background:color,height:height+'px',width:width+'px'})
+  return mark
+ }))
+ $('textarea').hidden=true;put('copy',saved?'复制 V3 小组件脚本':'先设置生日')
 }
 $('#install').onclick=()=>{preview();guide.showModal()}
 $('#copy').onclick=async()=>{
  if(!saved)return $('#edit').click()
- const script=await widget
+ const script=widgetCode
+ if(script===undefined)return put('copy','加载中，请稍后再点')
  if(!script)return put('copy','脚本未加载，请联网刷新')
  const code=script.replace('/*CONFIG*/null',JSON.stringify(config))
  try{await navigator.clipboard.writeText(code);put('copy','已复制，去 Scriptable 粘贴')}
