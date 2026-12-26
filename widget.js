@@ -1,10 +1,10 @@
-// 时迹 V3 · 从网页复制的脚本包含个人设置，请勿分享。
+// 时迹 V4 · 从网页复制的脚本包含个人设置，请勿分享。
 const record=/*CONFIG*/null
 /*TICKS*/
 const w=new ListWidget()
 w.backgroundColor=new Color('#FFFFFF')
 w.url='https://masonchengggg.github.io/life-progress/'
-w.setPadding(14,14,14,14)
+w.setPadding(12,12,12,12)
 function line(parent,str,font,color){
  const text=parent.addText(str)
  text.font=font
@@ -15,7 +15,7 @@ function line(parent,str,font,color){
 let medium=config.widgetFamily==='medium'||config.widgetFamily==='large'
 if(!config.runsInWidget){
  const choice=new Alert()
- choice.title='时迹 V3 · 预览'
+ choice.title='时迹 V4 · 预览'
  choice.addAction('小号 · 24 格')
  choice.addAction('中号 · 48 格')
  medium=(await choice.presentAlert())===1
@@ -33,22 +33,23 @@ if(record){
  line(title,'///',Font.boldSystemFont(16),'#183FFF')
  title.addSpacer(6)
  line(title,'人生进度',Font.boldSystemFont(12),'#101117')
- w.addSpacer()
- line(w,(100*p).toFixed(2)+'%',Font.boldSystemFont(medium?36:30),'#183FFF')
+ w.addSpacer(4)
+ line(w,(100*p).toFixed(2)+'%',Font.boldSystemFont(medium?34:28),'#183FFF')
  w.addSpacer(8)
  // No bitmap. Even a monochrome rendering retains the height difference.
  const ruler=w.addStack()
  ruler.layoutHorizontally()
  ruler.bottomAlignContent()
+ // Fixed gaps avoid 47 flexible spacers expanding the entire widget.
+ ruler.spacing=medium?2.5:1.75
  ruler.setPadding(0,0,0,0)
  const ticks=lifeTicks(p,medium)
- ticks.forEach(({color,width,height},i)=>{
-  if(i) ruler.addSpacer()
+ ticks.forEach(({color,width,height})=>{
   const mark=ruler.addStack()
   mark.setPadding(0,0,0,0)
   mark.size=new Size(width,height)
   mark.backgroundColor=new Color(color)
-  mark.addSpacer()
+  mark.addSpacer(1)
  })
  w.addSpacer(9)
  line(w,age.toFixed(3)+' 岁  /  '+record.goal+' 岁',Font.mediumSystemFont(12),'#606774')

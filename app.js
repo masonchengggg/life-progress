@@ -58,7 +58,7 @@ $('form').onsubmit=e=>{
  saved=true;settings.close();select(0);if(guide.open)preview()
 }
 let widgetCode
-fetch('./widget.js?v=3').then(async r=>{
+fetch('./widget.js?v=4').then(async r=>{
  if(!r.ok)throw Error()
  const source=await r.text()
  if(!source.includes('/*TICKS*/'))throw Error()
@@ -80,7 +80,7 @@ function preview(){
   Object.assign(mark.style,{background:color,height:height+'px',width:width+'px'})
   return mark
  }))
- $('textarea').hidden=true;put('copy',saved?'复制 V3 小组件脚本':'先设置生日')
+ $('textarea').hidden=true;put('copy',saved?'复制 V4 小组件脚本':'先设置生日')
 }
 $('#install').onclick=()=>{preview();guide.showModal()}
 $('#copy').onclick=async()=>{
