@@ -58,7 +58,7 @@ $('form').onsubmit=e=>{
  saved=true;settings.close();select(0);if(guide.open)preview()
 }
 let widgetCode
-fetch('./widget.js?v=4').then(async r=>{
+fetch('./widget.js?v=5').then(async r=>{
  if(!r.ok)throw Error()
  const source=await r.text()
  if(!source.includes('/*TICKS*/'))throw Error()
@@ -75,12 +75,16 @@ function preview(){
  $('#preview b').textContent=(p*100).toFixed(2)+'%'
  $('#preview > span').textContent=age.toFixed(3)+' 岁　/　'+config.goal+' 岁'
  const marks=lifeTicks(p,$('#preview').classList.contains('medium'))
- $('#preview div').replaceChildren(...marks.map(({color,height,width})=>{
+ const groups=[]
+ const perGroup=marks.length===48?8:6
+ marks.forEach(({color,height,width},i)=>{
+  if(i%perGroup===0)groups.push(document.createElement('section'))
   const mark=document.createElement('span')
   Object.assign(mark.style,{background:color,height:height+'px',width:width+'px'})
-  return mark
- }))
- $('textarea').hidden=true;put('copy',saved?'复制 V4 小组件脚本':'先设置生日')
+  groups.at(-1).append(mark)
+ })
+ $('#preview div').replaceChildren(...groups)
+ $('textarea').hidden=true;put('copy',saved?'复制 V5 小组件脚本':'先设置生日')
 }
 $('#install').onclick=()=>{preview();guide.showModal()}
 $('#copy').onclick=async()=>{

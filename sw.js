@@ -1,5 +1,5 @@
-const nameOfCache='lifeline-v4'
-const files=['./','./index.html','./style.css?v=4','./art.js','./ticks.js?v=4','./app.js?v=4','./widget.js?v=4','./apple-touch-icon.png','./mark-192.png','./mark-512.png','./app.webmanifest?v=2']
+const nameOfCache='lifeline-v5'
+const files=['./','./index.html','./style.css?v=5','./art.js','./ticks.js?v=5','./app.js?v=5','./widget.js?v=5','./apple-touch-icon.png','./mark-192.png','./mark-512.png','./app.webmanifest?v=2']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(nameOfCache)
  await cache.addAll(files.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))

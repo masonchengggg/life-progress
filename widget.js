@@ -1,4 +1,4 @@
-// 时迹 V4 · 从网页复制的脚本包含个人设置，请勿分享。
+// 时迹 V5 · 从网页复制的脚本包含个人设置，请勿分享。
 const record=/*CONFIG*/null
 /*TICKS*/
 const w=new ListWidget()
@@ -15,7 +15,7 @@ function line(parent,str,font,color){
 let medium=config.widgetFamily==='medium'||config.widgetFamily==='large'
 if(!config.runsInWidget){
  const choice=new Alert()
- choice.title='时迹 V4 · 预览'
+ choice.title='时迹 V5 · 预览'
  choice.addAction('小号 · 24 格')
  choice.addAction('中号 · 48 格')
  medium=(await choice.presentAlert())===1
@@ -28,31 +28,47 @@ if(record){
  const prev=anniversary(y),next=anniversary(y+1),start=anniversary(year)
  const age=y-year+(now-prev)/(next-prev)
  const p=(now-start)/(anniversary(year+record.goal)-start)
- const title=w.addStack()
+ // Each row shares the surplus width equally between its two ends.
+ function centered(build){
+  const row=w.addStack()
+  row.layoutHorizontally()
+  row.spacing=0
+  row.addSpacer()
+  build(row)
+  row.addSpacer()
+ }
+ centered(title=>{
  title.centerAlignContent()
  line(title,'///',Font.boldSystemFont(16),'#183FFF')
  title.addSpacer(6)
  line(title,'人生进度',Font.boldSystemFont(12),'#101117')
+ })
  w.addSpacer(4)
- line(w,(100*p).toFixed(2)+'%',Font.boldSystemFont(medium?34:28),'#183FFF')
+ centered(row=>line(row,(100*p).toFixed(2)+'%',Font.boldSystemFont(medium?34:28),'#183FFF'))
  w.addSpacer(8)
- // No bitmap. Even a monochrome rendering retains the height difference.
+ // Only the gaps between groups expand. A spacer per tick overflows on iOS.
  const ruler=w.addStack()
  ruler.layoutHorizontally()
  ruler.bottomAlignContent()
- // Fixed gaps avoid 47 flexible spacers expanding the entire widget.
- ruler.spacing=medium?2.5:1.75
- ruler.setPadding(0,0,0,0)
- const ticks=lifeTicks(p,medium)
- ticks.forEach(({color,width,height})=>{
-  const mark=ruler.addStack()
+ ruler.spacing=0
+ const perGroup=medium?8:6
+ let group
+ lifeTicks(p,medium).forEach(({color,width,height},i)=>{
+  if(i%perGroup===0){
+   if(i) ruler.addSpacer()
+   group=ruler.addStack()
+   group.layoutHorizontally()
+   group.bottomAlignContent()
+   group.spacing=medium?2:1
+  }
+  const mark=group.addStack()
   mark.setPadding(0,0,0,0)
   mark.size=new Size(width,height)
   mark.backgroundColor=new Color(color)
   mark.addSpacer(1)
  })
  w.addSpacer(9)
- line(w,age.toFixed(3)+' 岁  /  '+record.goal+' 岁',Font.mediumSystemFont(12),'#606774')
+ centered(row=>line(row,age.toFixed(3)+' 岁  /  '+record.goal+' 岁',Font.mediumSystemFont(12),'#606774'))
  w.refreshAfterDate=new Date(Date.now()+3600000)
 }else line(w,'请在时迹网页内设置生日并复制脚本',Font.systemFont(12),'#101117')
 Script.setWidget(w)
