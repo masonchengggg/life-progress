@@ -1,8 +1,15 @@
-// 时迹 V5 · 从网页复制的脚本包含个人设置，请勿分享。
+// 时迹 V6 · 从网页复制的脚本包含个人设置，请勿分享。
 const record=/*CONFIG*/null
-/*TICKS*/
 const w=new ListWidget()
-w.backgroundColor=new Color('#FFFFFF')
+function gradient(colors,locations,end){
+ const g=new LinearGradient()
+ g.colors=colors.map(c=>new Color(c))
+ g.locations=locations
+ g.startPoint=new Point(0,0)
+ g.endPoint=end
+ return g
+}
+w.backgroundGradient=gradient(['#DBE9FF','#FCFDFF','#F5F9FF','#DCEEFF'],[0,.38,.67,1],new Point(1,1))
 w.url='https://masonchengggg.github.io/life-progress/'
 w.setPadding(12,12,12,12)
 function line(parent,str,font,color){
@@ -15,9 +22,9 @@ function line(parent,str,font,color){
 let medium=config.widgetFamily==='medium'||config.widgetFamily==='large'
 if(!config.runsInWidget){
  const choice=new Alert()
- choice.title='时迹 V5 · 预览'
- choice.addAction('小号 · 24 格')
- choice.addAction('中号 · 48 格')
+ choice.title='时迹 V6 · 预览'
+ choice.addAction('小号')
+ choice.addAction('中号')
  medium=(await choice.presentAlert())===1
 }
 if(record){
@@ -39,34 +46,27 @@ if(record){
  }
  centered(title=>{
  title.centerAlignContent()
- line(title,'///',Font.boldSystemFont(16),'#183FFF')
+ line(title,'///',Font.boldSystemFont(16),'#146BFF')
  title.addSpacer(6)
  line(title,'人生进度',Font.boldSystemFont(12),'#101117')
  })
  w.addSpacer(4)
- centered(row=>line(row,(100*p).toFixed(2)+'%',Font.boldSystemFont(medium?34:28),'#183FFF'))
+ centered(row=>line(row,(100*p).toFixed(2)+'%',Font.boldSystemFont(medium?34:28),'#146BFF'))
  w.addSpacer(8)
- // Only the gaps between groups expand. A spacer per tick overflows on iOS.
- const ruler=w.addStack()
- ruler.layoutHorizontally()
- ruler.bottomAlignContent()
- ruler.spacing=0
- const perGroup=medium?8:6
- let group
- lifeTicks(p,medium).forEach(({color,width,height},i)=>{
-  if(i%perGroup===0){
-   if(i) ruler.addSpacer()
-   group=ruler.addStack()
-   group.layoutHorizontally()
-   group.bottomAlignContent()
-   group.spacing=medium?2:1
-  }
-  const mark=group.addStack()
-  mark.setPadding(0,0,0,0)
-  mark.size=new Size(width,height)
-  mark.backgroundColor=new Color(color)
-  mark.addSpacer(1)
- })
+ const ratio=Math.max(0,Math.min(1,p))
+ const blue=new Color('#146BFF'),track=new Color('#98ABC9',.28)
+ const nativeBar=typeof w.addProgress==='function'
+ const bar=nativeBar?w.addProgress(ratio*100,{
+  style:'linear',thickness:9,progressColor:blue,trackColor:track
+ }):w.addStack()
+ bar.size=new Size(0,9)
+ bar.cornerRadius=4.5
+ bar.addSpacer()
+ if(!nativeBar){
+  if(ratio===0||ratio===1)bar.backgroundColor=ratio?blue:track
+  else bar.backgroundGradient=gradient(['#234CFF','#32B9FF','#D9E3F3','#D9E3F3'],
+    [0,ratio,ratio+Math.min(.001,(1-ratio)/2),1],new Point(1,0))
+ }
  w.addSpacer(9)
  centered(row=>line(row,age.toFixed(3)+' 岁  /  '+record.goal+' 岁',Font.mediumSystemFont(12),'#606774'))
  w.refreshAfterDate=new Date(Date.now()+3600000)
